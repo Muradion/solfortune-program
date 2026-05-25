@@ -27,6 +27,5 @@ jobs:
             --program-id C1xK6TNwvjfKhDR2CySc5riFxP5VL6WKCVxAiztVPd8c \
             --url devnet \
             --library-name solfortune \
-            --mount-path . \
             --base-image solanafoundation/solana-verifiable-build:3.1.14 \
             -y
