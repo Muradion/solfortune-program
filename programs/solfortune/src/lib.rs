@@ -1,0 +1,68 @@
+use anchor_lang::prelude::*;
+use anchor_lang::system_program;
+
+declare_id!("C1xK6TNwvjfKhDR2CySc5riFxP5VL6WKCVxAiztVPd8c");
+
+#[cfg(not(feature = "no-entrypoint"))]
+solana_security_txt::security_txt! {
+    name: "SolFortune",
+    project_url: "https://solfortune.app",
+    contacts: "email:solfortunesolana@gmail.com,link:https://solfortune.app,discord:solfortune",
+    policy: "https://solfortune.app/privacy",
+    preferred_languages: "en,id",
+    source_code: "https://github.com/solfortune/solfortune-app",
+    auditors: "None"
+}
+
+#[program]
+pub mod solfortune {
+    use super::*;
+
+    pub fn process_payment(ctx: Context<ProcessPayment>, amount: u64) -> Result<()> {
+        require!(amount > 0, SolFortuneError::InvalidAmount);
+
+        let cpi_context = CpiContext::new(
+            ctx.accounts.system_program.to_account_info(),
+            system_program::Transfer {
+                from: ctx.accounts.payer.to_account_info(),
+                to: ctx.accounts.recipient.to_account_info(),
+            },
+        );
+        system_program::transfer(cpi_context, amount)?;
+
+        emit!(PaymentSettled {
+            payer: ctx.accounts.payer.key(),
+            recipient: ctx.accounts.recipient.key(),
+            amount,
+            timestamp: Clock::get()?.unix_timestamp,
+        });
+
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct ProcessPayment<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    #[account(mut)]
+    /// CHECK: Platform revenue account
+    pub recipient: SystemAccount<'info>,
+
+    pub system_program: Program<'info, System>,
+}
+
+#[event]
+pub struct PaymentSettled {
+    pub payer: Pubkey,
+    pub recipient: Pubkey,
+    pub amount: u64,
+    pub timestamp: i64,
+}
+
+#[error_code]
+pub enum SolFortuneError {
+    #[msg("Payment amount must be greater than zero")]
+    InvalidAmount,
+}

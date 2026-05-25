@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+target/
+
+# Build artifacts
+dist/
+*.so
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Anchor
+.anchor/
+
+# Keys (NEVER commit these)
+*.json
+!Cargo.toml
+!Anchor.toml
+!package.json
