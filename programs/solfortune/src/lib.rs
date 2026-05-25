@@ -10,7 +10,7 @@ solana_security_txt::security_txt! {
     contacts: "email:solfortunesolana@gmail.com,link:https://solfortune.app,discord:solfortune",
     policy: "https://solfortune.app/privacy",
     preferred_languages: "en,id",
-    source_code: "https://github.com/solfortune/solfortune-app",
+    source_code: "https://github.com/Muradion/solfortune-program",
     auditors: "None"
 }
 
