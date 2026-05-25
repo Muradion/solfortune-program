@@ -1,0 +1,31 @@
+name: Verify Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'programs/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'Anchor.toml'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install solana-verify
+        run: cargo install solana-verify
+
+      - name: Verify program binary matches source
+        run: |
+          solana-verify verify-from-repo \
+            https://github.com/Muradion/solfortune-program.git \
+            --program-id C1xK6TNwvjfKhDR2CySc5riFxP5VL6WKCVxAiztVPd8c \
+            --url devnet \
+            --library-name solfortune \
+            --mount-path . \
+            -y
